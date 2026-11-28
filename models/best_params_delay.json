@@ -1,0 +1,18 @@
+{
+  "Logistic regression": {
+    "model__C": 0.0019517224641449498
+  },
+  "Random Forest": {
+    "model__max_depth": 20,
+    "model__max_features": 0.3,
+    "model__min_samples_leaf": 38
+  },
+  "XGBoost": {
+    "model__colsample_bytree": 0.5826334695315012,
+    "model__learning_rate": 0.01054622102066491,
+    "model__max_depth": 3,
+    "model__min_child_weight": 1,
+    "model__n_estimators": 591,
+    "model__subsample": 0.7173952698872152
+  }
+}
