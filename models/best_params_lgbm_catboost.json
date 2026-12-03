@@ -1,0 +1,23 @@
+{
+  "lightgbm": {
+    "inner_cv_auc": 0.7715794448726383,
+    "best_params": {
+      "model__colsample_bytree": 0.5826334695315012,
+      "model__learning_rate": 0.010479569306192631,
+      "model__min_child_samples": 28,
+      "model__n_estimators": 543,
+      "model__num_leaves": 8,
+      "model__subsample": 0.5993578407670862,
+      "model__subsample_freq": 1
+    }
+  },
+  "catboost": {
+    "inner_cv_auc": 0.7674160691603443,
+    "best_params": {
+      "depth": 6,
+      "iterations": 300,
+      "l2_leaf_reg": 3.9913058785616786,
+      "learning_rate": 0.10211806418789517
+    }
+  }
+}
