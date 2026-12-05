@@ -213,7 +213,65 @@ They summarise how other studies used the DataCo Smart Supply Chain dataset, and
 
 ---
 
-## 3. References and status
+## 3. Decision thresholds (Phase 2)
+
+In Phase 2, five threshold rules are compared for turning the late delivery probability into an intervention decision. The table below gives the source behind each rule.
+
+| Rule | Source | What it supports |
+|---|---|---|
+| Default 0.5 threshold | scikit-learn documentation; Esposito et al. (2021) | 0.5 is a hard-coded software default and rarely optimal |
+| Theoretical threshold 1/r | Elkan (2001); Vanderschueren et al. (2022); Van Calster et al. (2019) | cost-optimal threshold for calibrated probabilities; predict-then-optimize framing; dependence on calibration |
+| Cost-tuned threshold | scikit-learn `TunedThresholdClassifierCV`; Esposito et al. (2021); Vanderschueren et al. (2022) | choosing the threshold that minimises business cost on validation data |
+| Youden / F1 (v2 method) | Youden (1950); Lipton et al. (2014) | the original definitions of the methods used in the first system version |
+| Shipping-mode rule | own data analysis; Li (2026); Kapoor & Narayanan (2023) | no literature needed: a data-derived baseline without ML |
+
+### scikit-learn documentation (version 1.5 and later). Tuning the decision threshold for class prediction.
+
+- For binary classification, scikit-learn predicts the positive class when the predicted probability exceeds 0.5. The documentation states that such hard-coded rules are not ideal for most use cases.
+- It splits classification into a statistical problem (estimating probabilities) and a decision problem (acting on them). This is the conceptual frame of Phase 2.
+- `TunedThresholdClassifierCV` selects the threshold with internal cross-validation; the official example minimises a business cost. My cost-tuned threshold does the same with time-ordered validation.
+
+### Esposito, Landrum, Schneider, Stiefl & Riniker (2021). GHOST: Adjusting the Decision Threshold to Handle Imbalanced Data in Machine Learning. *Journal of Chemical Information and Modeling, 61*(6), 2623–2640.
+
+- The default threshold of 0.5 is often not ideal, and adjusting the decision threshold is an effective strategy.
+- Across several classifiers, most benefit from threshold optimisation.
+- Thresholding is described as a cost-sensitive approach that searches for the optimal decision threshold.
+
+### Elkan (2001). The Foundations of Cost-Sensitive Learning. *IJCAI 2001.*
+
+- The original derivation of the cost-optimal threshold: with well-calibrated probabilities, the optimal decision is to act when p > C_FP / (C_FP + C_FN). With an intervention cost of 1 and a missed-delay cost of r, this becomes p > 1/r.
+- Older than 10 years, but it is the foundational result and is still cited by current work (including the scikit-learn documentation).
+
+### Vanderschueren, Verdonck, Baesens & Verbeke (2022). Predict-then-optimize or predict-and-optimize? An empirical evaluation of cost-sensitive learning strategies. *Information Sciences, 594*, 400–415.
+
+- Frames the approach as predict-then-optimize: first a predictive model is built, then it is used to optimise decisions.
+- Separates cost-sensitive model training from cost-sensitive decision-making. Phase 2 belongs to the second category: the model stays the same, only the decision rule changes.
+- Recent, peer-reviewed main source for the cost-based thresholds.
+
+### Van Calster, McLernon, van Smeden, Wynants & Steyerberg (2019). Calibration: the Achilles heel of predictive analytics. *BMC Medicine, 17*, 230.
+
+- Risk estimates can be unreliable even when discrimination (AUC) is good, for example systematically too high.
+- Poorly calibrated models can mislead decisions. This is why the theoretical 1/r threshold requires a calibration check, and why the cost-tuned threshold is included as a calibration-independent alternative.
+
+### Youden (1950). Index for rating diagnostic tests. *Cancer, 3*(1), 32–35.
+
+- Original definition of the Youden index (sensitivity + specificity − 1), used in the first system version to select the threshold.
+- Classic exception to the 10-year rule.
+
+### Lipton, Elkan & Narayanaswamy (2014). Optimal thresholding of classifiers to maximize F1 measure. *ECML PKDD 2014.*
+
+- The reference for the F1-optimal threshold used in the first system version.
+- Note: the F1 score ignores true negatives, so it does not reflect intervention costs.
+
+### Shipping-mode rule: no external source
+
+- This is my own data-derived baseline. In DataCo, the scheduled shipping time is fully determined by the shipping mode (First 1 day, Same Day 0, Second 2, Standard 4). In step 0.6, this rule alone reached ROC-AUC 0.724.
+- Li (2026) also finds shipping mode and planned duration to be the leading features on DataCo.
+- Kapoor & Narayanan (2023) show that complex models often lose their advantage once leakage is removed. The added value of ML must therefore always be measured against a simple non-ML rule.
+
+---
+
+## 4. References and status
 
 *Peer-reviewed* = published in a journal or main conference after full peer review. *Preprint* = not (yet) peer-reviewed. Always cite the published version; the free copy is only for reading.
 
@@ -230,5 +288,12 @@ They summarise how other studies used the DataCo Smart Supply Chain dataset, and
 | Karaouli et al. (2025) | NeurIPS 2025 Workshop (BERT²S) | Workshop paper (light review) | [arXiv:2510.00742](https://arxiv.org/abs/2510.00742) | same |
 | Ansari et al. (2025), Chronos-2 | Amazon technical report | Preprint | [arXiv:2510.15821](https://arxiv.org/abs/2510.15821) | same |
 | Puvvada (2026) | SSRN | Preprint | [doi:10.2139/ssrn.7329238](https://doi.org/10.2139/ssrn.7329238) | same |
+| scikit-learn docs, threshold tuning | Software documentation | Documentation | [scikit-learn.org](https://scikit-learn.org/stable/modules/classification_threshold.html) | same |
+| Esposito et al. (2021), GHOST | *J. Chem. Inf. Model.*, 61(6), 2623–2640 | Peer-reviewed | [doi:10.1021/acs.jcim.1c00160](https://doi.org/10.1021/acs.jcim.1c00160) | — |
+| Elkan (2001) | IJCAI 2001 | Peer-reviewed (older than 10 years, foundational) | IJCAI proceedings | — |
+| Vanderschueren et al. (2022) | *Information Sciences*, 594, 400–415 | Peer-reviewed | [doi:10.1016/j.ins.2022.02.021](https://doi.org/10.1016/j.ins.2022.02.021) | [Southampton ePrints](https://eprints.soton.ac.uk/475356/) |
+| Van Calster et al. (2019) | *BMC Medicine*, 17, 230 | Peer-reviewed | [doi:10.1186/s12916-019-1466-7](https://doi.org/10.1186/s12916-019-1466-7) | open access |
+| Youden (1950) | *Cancer*, 3(1), 32–35 | Peer-reviewed (classic) | https://doi.org/10.1002/1097-0142(1950)3:1%3C32::AID-CNCR2820030106%3E3.0.CO;2-3 | — |
+| Lipton et al. (2014) | ECML PKDD 2014 | Peer-reviewed (older than 10 years) | https://doi.org/10.1007/978-3-662-44851-9_15 | — |
 
 Preprints are used only for very recent work (model documentation and 2025–26 DataCo studies). No core methodological claim rests on a preprint alone.
