@@ -269,6 +269,26 @@ In Phase 2, five threshold rules are compared for turning the late delivery prob
 - Li (2026) also finds shipping mode and planned duration to be the leading features on DataCo.
 - Kapoor & Narayanan (2023) show that complex models often lose their advantage once leakage is removed. The added value of ML must therefore always be measured against a simple non-ML rule.
 
+### Demand decisions: newsvendor stock level (Phase 2.3)
+
+The recommended stock level uses the newsvendor model. With s = cost of one unit short / cost of one unit in excess, the cost-optimal stock is the critical quantile s/(1+s) of the demand distribution. The quantile is taken from the empirical distribution of past forecast errors of the Random Forest.
+
+#### Huber, Müller, Fleischmann & Stuckenschmidt (2019). A data-driven newsvendor problem: From data to decision. *European Journal of Operational Research, 278*(3), 904–915.
+
+- **Main source.** The newsvendor model captures the trade-off between overstocking costs and unsatisfied customers.
+- The classical solution assumes a known demand distribution, which is rarely available in practice. Data allow the use of empirical distributions instead, which is exactly my approach (empirical forecast errors, no normality assumption).
+- Finding: ML approaches clearly outperform traditional methods on sufficiently large data, and the benefit of better forecasting dominates the other benefits of data-driven methods. Useful for the Discussion: forecast quality drives stock decision quality.
+
+#### Ban & Rudin (2019). The Big Data Newsvendor: Practical Insights from Machine Learning. *Operations Research, 67*(1), 90–108.
+
+- Distinguishes the two-step approach (estimate the demand distribution, then optimise the order quantity) from single-step ML algorithms that learn the order quantity directly (equivalent to quantile regression).
+- My method is the two-step variant: Random Forest forecast + empirical error quantile. A single-step quantile model is a future-work option.
+
+#### Qin, Wang, Vakharia, Chen & Seref (2011). The newsvendor problem: Review and directions for future research. *European Journal of Operational Research, 213*(2), 361–374.
+
+- Review of the newsvendor problem, one of the classical problems of inventory management. Used only to define the model.
+- Older than 10 years (classic review); the methodological argument rests on Huber et al. (2019) and Ban & Rudin (2019).
+
 ---
 
 ## 4. References and status
@@ -293,7 +313,10 @@ In Phase 2, five threshold rules are compared for turning the late delivery prob
 | Elkan (2001) | IJCAI 2001 | Peer-reviewed (older than 10 years, foundational) | IJCAI proceedings | — |
 | Vanderschueren et al. (2022) | *Information Sciences*, 594, 400–415 | Peer-reviewed | [doi:10.1016/j.ins.2022.02.021](https://doi.org/10.1016/j.ins.2022.02.021) | [Southampton ePrints](https://eprints.soton.ac.uk/475356/) |
 | Van Calster et al. (2019) | *BMC Medicine*, 17, 230 | Peer-reviewed | [doi:10.1186/s12916-019-1466-7](https://doi.org/10.1186/s12916-019-1466-7) | open access |
-| Youden (1950) | *Cancer*, 3(1), 32–35 | Peer-reviewed (classic) | https://doi.org/10.1002/1097-0142(1950)3:1%3C32::AID-CNCR2820030106%3E3.0.CO;2-3 | — |
-| Lipton et al. (2014) | ECML PKDD 2014 | Peer-reviewed (older than 10 years) | https://doi.org/10.1007/978-3-662-44851-9_15 | — |
+| Youden (1950) | *Cancer*, 3(1), 32–35 | Peer-reviewed (classic) | to verify | — |
+| Lipton et al. (2014) | ECML PKDD 2014 | Peer-reviewed (older than 10 years) | to verify | — |
+| Huber et al. (2019) | *Eur. J. Oper. Res.*, 278(3), 904–915 | Peer-reviewed | [doi:10.1016/j.ejor.2019.04.043](https://doi.org/10.1016/j.ejor.2019.04.043) | [SSRN](https://ssrn.com/abstract=3090901) |
+| Ban & Rudin (2019) | *Operations Research*, 67(1), 90–108 | Peer-reviewed | [doi:10.1287/opre.2018.1757](https://doi.org/10.1287/opre.2018.1757) | [LBS Research Online](http://lbsresearch.london.edu/966/) |
+| Qin et al. (2011) | *Eur. J. Oper. Res.*, 213(2), 361–374 | Peer-reviewed (older than 10 years, classic review) | [doi:10.1016/j.ejor.2010.11.024](https://doi.org/10.1016/j.ejor.2010.11.024) | [URI DigitalCommons](https://digitalcommons.uri.edu/cba_facpubs/32) |
 
 Preprints are used only for very recent work (model documentation and 2025–26 DataCo studies). No core methodological claim rests on a preprint alone.
