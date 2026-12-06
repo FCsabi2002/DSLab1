@@ -291,7 +291,30 @@ The recommended stock level uses the newsvendor model. With s = cost of one unit
 
 ---
 
-## 4. References and status
+## 4. Explainability (Phase 3)
+
+The first system version only plotted the models' built-in impurity-based `feature_importances_`. Phase 3 replaces this with SHAP explanations, at the global level (which features matter overall) and the local level (why one order got its risk score).
+
+### Lundberg & Lee (2017). A Unified Approach to Interpreting Model Predictions. *Advances in Neural Information Processing Systems 30 (NIPS 2017)*, 4765–4774.
+
+- Introduces SHAP (SHapley Additive exPlanations), which assigns each feature an importance value for a particular prediction.
+- Identifies a class of additive feature attribution measures and shows that one unique solution in this class has a set of desirable properties. The class unifies six earlier methods.
+- Additivity matters for my work: the SHAP values of the one-hot columns of a variable can be summed to get the contribution of the original variable (e.g. all `Shipping Mode_*` columns → "Shipping Mode").
+
+### Lundberg, Erion, Chen, DeGrave, Prutkin, Nair, Katz, Himmelfarb, Bansal & Lee (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence, 2*(1), 56–67.
+
+- TreeExplainer: a polynomial-time algorithm that computes exact game-theoretic (SHAP) explanations for tree ensembles such as random forests and gradient boosted trees.
+- Combining many local explanations represents global model structure while staying faithful to the model for each prediction. This is the basis of steps 3.1 (global) and 3.2 (local).
+- Parts of TreeExplainer are included in XGBoost and LightGBM, so XGBoost's built-in SHAP contributions (`pred_contribs=True`) compute the same exact values.
+
+### scikit-learn documentation. Permutation Importance vs Random Forest Feature Importance (MDI).
+
+- Impurity-based importances are biased towards high-cardinality features and are computed on training-set statistics, so they can be high even for features that do not help predictions generalise.
+- Explains why the `feature_importances_` plot of the first system version is not a reliable explanation. Permutation importance on held-out data is used as an independent check of the SHAP ranking.
+
+---
+
+## 5. References and status
 
 *Peer-reviewed* = published in a journal or main conference after full peer review. *Preprint* = not (yet) peer-reviewed. Always cite the published version; the free copy is only for reading.
 
@@ -318,5 +341,8 @@ The recommended stock level uses the newsvendor model. With s = cost of one unit
 | Huber et al. (2019) | *Eur. J. Oper. Res.*, 278(3), 904–915 | Peer-reviewed | [doi:10.1016/j.ejor.2019.04.043](https://doi.org/10.1016/j.ejor.2019.04.043) | [SSRN](https://ssrn.com/abstract=3090901) |
 | Ban & Rudin (2019) | *Operations Research*, 67(1), 90–108 | Peer-reviewed | [doi:10.1287/opre.2018.1757](https://doi.org/10.1287/opre.2018.1757) | [LBS Research Online](http://lbsresearch.london.edu/966/) |
 | Qin et al. (2011) | *Eur. J. Oper. Res.*, 213(2), 361–374 | Peer-reviewed (older than 10 years, classic review) | [doi:10.1016/j.ejor.2010.11.024](https://doi.org/10.1016/j.ejor.2010.11.024) | [URI DigitalCommons](https://digitalcommons.uri.edu/cba_facpubs/32) |
+| Lundberg & Lee (2017), SHAP | NIPS 30, 4765–4774 | Peer-reviewed | [NeurIPS proceedings](https://papers.nips.cc/paper/7062-a) | [arXiv:1705.07874](https://arxiv.org/abs/1705.07874) |
+| Lundberg et al. (2020), TreeExplainer | *Nature Machine Intelligence*, 2(1), 56–67 | Peer-reviewed | [doi:10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9) | [PMC7326367](https://pmc.ncbi.nlm.nih.gov/articles/PMC7326367) |
+| scikit-learn docs, permutation vs MDI importance | Software documentation | Documentation | [scikit-learn.org](https://scikit-learn.org/stable/auto_examples/inspection/plot_permutation_importance.html) | same |
 
 Preprints are used only for very recent work (model documentation and 2025–26 DataCo studies). No core methodological claim rests on a preprint alone.
