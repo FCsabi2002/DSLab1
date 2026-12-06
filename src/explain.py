@@ -85,3 +85,59 @@ def explain_delay(pipeline, X, original_features, top_k=3, r_low=1.5, r_high=3.0
             "explanation": f"Late risk {p[idx]:.0%} (average {p_base[idx]:.0%}). Main factors: {text}.",
         })
     return pd.DataFrame(rows).set_index("index")
+
+    
+
+# ---------------------------------------------------------------------------
+# Demand model explanations (Phase 3.3)
+# ---------------------------------------------------------------------------
+
+DEMAND_SHAP_GROUPS = {
+    "Recent months (lags 1-3, 3-month mean)": ["lag_1", "lag_2", "lag_3", "roll_mean_3"],
+    "Same month last year (lag 12)": ["lag_12"],
+    "Calendar month": ["month"],
+    "Category": ["Category Name"],
+}
+
+
+def tree_shap_values(pipeline, X):
+    """Exact TreeSHAP values for a scikit-learn tree ensemble pipeline (e.g. Random Forest).
+
+    Returns (shap_values, base_values, transformed_names), in the units of the target (here: units of demand).
+    """
+    import shap
+
+    Xt = pipeline.named_steps["prep"].transform(X)
+    if hasattr(Xt, "toarray"):          # sparse one-hot output → dense array
+        Xt = Xt.toarray()
+    explainer = shap.TreeExplainer(pipeline.named_steps["model"])
+    values = explainer.shap_values(Xt)
+    base = np.full(len(Xt), float(np.ravel(explainer.expected_value)[0]))
+    return values, base, transformed_feature_names(pipeline)
+
+
+def group_features(by_feature, groups=DEMAND_SHAP_GROUPS):
+    """Sum feature-level SHAP values into interpretable groups (valid because SHAP values are additive)."""
+    return pd.DataFrame({g: by_feature[[f for f in fs if f in by_feature.columns]].sum(axis=1)
+                         for g, fs in groups.items()})
+
+
+def explain_demand(pipeline, X, original_features, groups=DEMAND_SHAP_GROUPS, top_k=3):
+    """Forecast and the contribution (in units) of each feature group, for each row of X."""
+    values, base, names = tree_shap_values(pipeline, X)
+    by_feature = group_shap(values, names, original_features)
+    by_feature.index = X.index
+    by_group = group_features(by_feature, groups)
+    forecast = base + values.sum(axis=1)
+    rows = []
+    for i, idx in enumerate(X.index):
+        top = by_group.loc[idx].abs().sort_values(ascending=False).index[:top_k]
+        text = "; ".join(f"{g} ({by_group.at[idx, g]:+,.0f} units)" for g in top)
+        rows.append({
+            "index": idx,
+            "forecast": round(float(forecast[i]), 1),
+            "contributions": {g: round(float(by_group.at[idx, g]), 1) for g in by_group.columns},
+            "explanation": (f"Forecast {forecast[i]:,.0f} units "
+                            f"(average across categories {base[i]:,.0f}). Main drivers: {text}."),
+        })
+    return pd.DataFrame(rows).set_index("index")
