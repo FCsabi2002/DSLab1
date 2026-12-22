@@ -54,6 +54,10 @@ def _plain(value):
     value = value.item() if hasattr(value, "item") else value
     return int(value) if isinstance(value, float) and value.is_integer() else value
 
+def _normalise(value):
+    """Ignore case and extra spaces when matching text, e.g. 'West of USA' ↔ 'West of USA '."""
+    return " ".join(str(value).split()).lower()
+
 class ScoringService:
     def __init__(self, models_dir=MODELS_DIR):
         models_dir = Path(models_dir)
@@ -68,6 +72,8 @@ class ScoringService:
         # categories seen in training, per categorical feature (unknown values would be silently ignored)
         encoder = self.delay_model.named_steps["prep"].named_transformers_["cat"]
         self.delay_categories = {f: set(map(str, c)) for f, c in zip(DELAY_CATEGORICAL, encoder.categories_)}
+        # normalised text → the exact value seen in training, per categorical feature
+        self.delay_lookup = {f: {_normalise(v): v for v in vals} for f, vals in self.delay_categories.items()}
     
     # ------------------------------------------------------------------ late delivery
     def score_delay(self, orders, r_low=DEFAULT_R_LOW, r_high=DEFAULT_R_HIGH, top_k=3):
@@ -75,10 +81,12 @@ class ScoringService:
         lower, upper = delay_zone_bounds(r_low, r_high)          # raises ValueError for invalid ratios
         X = pd.DataFrame(orders).rename(columns=DELAY_FIELDS)[DELAY_FEATURES]
         for f in DELAY_CATEGORICAL:
-            unknown = sorted(set(X[f].astype(str)) - self.delay_categories[f])
+            mapped = X[f].map(lambda v: self.delay_lookup[f].get(_normalise(v)))
+            unknown = sorted(X.loc[mapped.isna(), f].astype(str).unique())
             if unknown:
                 raise ValueError(f"unknown {FIELD_OF_FEATURE[f]}: {unknown}; "
-                                 f"allowed: {sorted(self.delay_categories[f])}")
+                                 f"allowed: {self.allowed_values()[FIELD_OF_FEATURE[f]]}")
+            X[f] = mapped
         grouped, p_base, p = delay_contributions(self.delay_model, X, DELAY_FEATURES)
         points = to_probability_points(grouped, p_base, p)
         zones = np.atleast_1d(delay_decision(p.to_numpy(), r_low, r_high))
@@ -103,8 +111,9 @@ class ScoringService:
         return results
 
     def allowed_values(self):
-        """Allowed values of the categorical order fields (for API documentation and validation)."""
-        return {FIELD_OF_FEATURE[f]: sorted(v) for f, v in self.delay_categories.items()}
+        """Allowed values of the categorical order fields, without the extra spaces of the raw data."""
+        return {FIELD_OF_FEATURE[f]: sorted(" ".join(v.split()) for v in vals)
+                for f, vals in self.delay_categories.items()}
 
     # ------------------------------------------------------------------ demand
     @property
