@@ -1,11 +1,12 @@
 {
-  "model": "XGBoost (tuned), sklearn Pipeline with one-hot preprocessing",
-  "created": "2026-11-17T00:04:41",
+  "model": "LightGBM (tuned), sklearn Pipeline with one-hot preprocessing",
+  "created": "2026-12-22T19:14:10",
   "training_period": [
     "2015-01",
     "2017-09"
   ],
-  "training_rows": 171962,
+  "training_rows": 164572,
+  "excluded": "cancelled shipments (Delivery Status = 'Shipping canceled'), see step 3.5",
   "features": [
     "Customer Zipcode",
     "order_year",
@@ -22,21 +23,22 @@
   ],
   "target": "Late_delivery_risk",
   "hyperparameters": {
-    "model__colsample_bytree": 0.5826334695315012,
-    "model__learning_rate": 0.01054622102066491,
-    "model__max_depth": 3,
-    "model__min_child_weight": 1,
-    "model__n_estimators": 591,
-    "model__subsample": 0.7173952698872152
+    "colsample_bytree": 0.5826334695315012,
+    "learning_rate": 0.010479569306192631,
+    "min_child_samples": 28,
+    "n_estimators": 543,
+    "num_leaves": 8,
+    "subsample": 0.5993578407670862,
+    "subsample_freq": 1
   },
   "rolling_origin_evaluation": {
     "test_months": "2017-04 - 2017-09",
-    "roc_auc": 0.7673576744574652,
+    "roc_auc": 0.767338962567889,
     "accuracy_at_0.5": 0.7173398951808769,
-    "brier_score": 0.18441376090049744
+    "brier_score": 0.18411757100981768
   },
   "library_versions": {
     "scikit-learn": "1.9.1",
-    "xgboost": "3.4.1"
+    "lightgbm": "4.7.0"
   }
 }

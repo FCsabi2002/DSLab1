@@ -19,15 +19,22 @@ def original_feature_map(transformed_names, original_features):
     return mapping
 
 
-def xgb_shap_values(pipeline, X):
-    """Exact TreeSHAP values of an XGBoost pipeline, using XGBoost's built-in implementation.
+def gbm_shap_values(pipeline, X):
+    """Exact TreeSHAP values for an XGBoost or LightGBM classifier pipeline, using the library's own implementation.
 
     Returns (shap_values, base_values, transformed_names). Values are in log-odds units:
     base + sum of SHAP values = log-odds of the predicted late probability.
     """
     Xt = pipeline.named_steps["prep"].transform(X)
-    contrib = pipeline.named_steps["model"].get_booster().predict(xgb.DMatrix(Xt), pred_contribs=True)
+    model = pipeline.named_steps["model"]
+    if hasattr(model, "get_booster"):                      # XGBoost
+        contrib = model.get_booster().predict(xgb.DMatrix(Xt), pred_contribs=True)
+    else:                                                  # LightGBM
+        contrib = model.predict(Xt, pred_contrib=True)
     return contrib[:, :-1], contrib[:, -1], transformed_feature_names(pipeline)
+
+
+xgb_shap_values = gbm_shap_values   # old name kept, so earlier notebooks still run
 
 
 def group_shap(shap_values, transformed_names, original_features):
