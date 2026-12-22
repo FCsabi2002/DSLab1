@@ -49,7 +49,7 @@ def demand_interval(forecast, q_low, q_high, power=0.5):
     """Prediction interval: forecast + quantile × forecast**power."""
     forecast = np.asarray(forecast, dtype=float)
     scale = forecast ** power
-    return forecast + q_low * scale, forecast + q_high * scale
+    return np.maximum(forecast + q_low * scale, 0), forecast + q_high * scale   # demand cannot be negative
 
 
 def demand_decision(forecast, baseline, q_low, q_high, power=0.5):
@@ -72,4 +72,4 @@ def stock_level(forecast, errors, s, power=0.5):
     s = cost of one unit short (lost sale) / cost of one unit in excess (holding).
     """
     forecast = np.asarray(forecast, dtype=float)
-    return forecast + np.quantile(errors, s / (1 + s)) * forecast ** power
+    return np.maximum(forecast + np.quantile(errors, s / (1 + s)) * forecast ** power, 0)
