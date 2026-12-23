@@ -1,0 +1,562 @@
+Category Name,period,demand
+Baseball & Softball,2015-01,68
+Baseball & Softball,2015-02,47
+Baseball & Softball,2015-03,66
+Baseball & Softball,2015-04,66
+Baseball & Softball,2015-05,57
+Baseball & Softball,2015-06,49
+Baseball & Softball,2015-07,70
+Baseball & Softball,2015-08,41
+Baseball & Softball,2015-09,75
+Baseball & Softball,2015-10,39
+Baseball & Softball,2015-11,56
+Baseball & Softball,2015-12,76
+Baseball & Softball,2016-01,44
+Baseball & Softball,2016-02,68
+Baseball & Softball,2016-03,64
+Baseball & Softball,2016-04,78
+Baseball & Softball,2016-05,69
+Baseball & Softball,2016-06,39
+Baseball & Softball,2016-07,112
+Baseball & Softball,2016-08,40
+Baseball & Softball,2016-09,60
+Baseball & Softball,2016-10,60
+Baseball & Softball,2016-11,66
+Baseball & Softball,2016-12,65
+Baseball & Softball,2017-01,66
+Baseball & Softball,2017-02,45
+Baseball & Softball,2017-03,84
+Baseball & Softball,2017-04,55
+Baseball & Softball,2017-05,15
+Baseball & Softball,2017-06,12
+Baseball & Softball,2017-07,14
+Baseball & Softball,2017-08,14
+Baseball & Softball,2017-09,5
+Boxing & MMA,2015-01,24
+Boxing & MMA,2015-02,9
+Boxing & MMA,2015-03,37
+Boxing & MMA,2015-04,39
+Boxing & MMA,2015-05,34
+Boxing & MMA,2015-06,22
+Boxing & MMA,2015-07,13
+Boxing & MMA,2015-08,22
+Boxing & MMA,2015-09,31
+Boxing & MMA,2015-10,34
+Boxing & MMA,2015-11,26
+Boxing & MMA,2015-12,37
+Boxing & MMA,2016-01,29
+Boxing & MMA,2016-02,30
+Boxing & MMA,2016-03,20
+Boxing & MMA,2016-04,14
+Boxing & MMA,2016-05,37
+Boxing & MMA,2016-06,27
+Boxing & MMA,2016-07,41
+Boxing & MMA,2016-08,43
+Boxing & MMA,2016-09,27
+Boxing & MMA,2016-10,39
+Boxing & MMA,2016-11,61
+Boxing & MMA,2016-12,28
+Boxing & MMA,2017-01,36
+Boxing & MMA,2017-02,33
+Boxing & MMA,2017-03,28
+Boxing & MMA,2017-04,49
+Boxing & MMA,2017-05,70
+Boxing & MMA,2017-06,97
+Boxing & MMA,2017-07,79
+Boxing & MMA,2017-08,102
+Boxing & MMA,2017-09,47
+Camping & Hiking,2015-01,415
+Camping & Hiking,2015-02,392
+Camping & Hiking,2015-03,405
+Camping & Hiking,2015-04,417
+Camping & Hiking,2015-05,392
+Camping & Hiking,2015-06,411
+Camping & Hiking,2015-07,412
+Camping & Hiking,2015-08,407
+Camping & Hiking,2015-09,436
+Camping & Hiking,2015-10,428
+Camping & Hiking,2015-11,430
+Camping & Hiking,2015-12,389
+Camping & Hiking,2016-01,416
+Camping & Hiking,2016-02,383
+Camping & Hiking,2016-03,433
+Camping & Hiking,2016-04,384
+Camping & Hiking,2016-05,426
+Camping & Hiking,2016-06,421
+Camping & Hiking,2016-07,418
+Camping & Hiking,2016-08,419
+Camping & Hiking,2016-09,385
+Camping & Hiking,2016-10,422
+Camping & Hiking,2016-11,426
+Camping & Hiking,2016-12,395
+Camping & Hiking,2017-01,425
+Camping & Hiking,2017-02,422
+Camping & Hiking,2017-03,450
+Camping & Hiking,2017-04,436
+Camping & Hiking,2017-05,451
+Camping & Hiking,2017-06,410
+Camping & Hiking,2017-07,431
+Camping & Hiking,2017-08,391
+Camping & Hiking,2017-09,436
+Cardio Equipment,2015-01,1188
+Cardio Equipment,2015-02,978
+Cardio Equipment,2015-03,1145
+Cardio Equipment,2015-04,1062
+Cardio Equipment,2015-05,1411
+Cardio Equipment,2015-06,1271
+Cardio Equipment,2015-07,1110
+Cardio Equipment,2015-08,1148
+Cardio Equipment,2015-09,1144
+Cardio Equipment,2015-10,1274
+Cardio Equipment,2015-11,1089
+Cardio Equipment,2015-12,1162
+Cardio Equipment,2016-01,1202
+Cardio Equipment,2016-02,1044
+Cardio Equipment,2016-03,1098
+Cardio Equipment,2016-04,1116
+Cardio Equipment,2016-05,972
+Cardio Equipment,2016-06,1081
+Cardio Equipment,2016-07,1145
+Cardio Equipment,2016-08,1183
+Cardio Equipment,2016-09,1040
+Cardio Equipment,2016-10,1071
+Cardio Equipment,2016-11,1207
+Cardio Equipment,2016-12,1191
+Cardio Equipment,2017-01,1251
+Cardio Equipment,2017-02,1244
+Cardio Equipment,2017-03,1108
+Cardio Equipment,2017-04,1107
+Cardio Equipment,2017-05,1083
+Cardio Equipment,2017-06,999
+Cardio Equipment,2017-07,1148
+Cardio Equipment,2017-08,1154
+Cardio Equipment,2017-09,1097
+Cleats,2015-01,2390
+Cleats,2015-02,2005
+Cleats,2015-03,2355
+Cleats,2015-04,2187
+Cleats,2015-05,2220
+Cleats,2015-06,2142
+Cleats,2015-07,2274
+Cleats,2015-08,2411
+Cleats,2015-09,2177
+Cleats,2015-10,2171
+Cleats,2015-11,2205
+Cleats,2015-12,2218
+Cleats,2016-01,2188
+Cleats,2016-02,2047
+Cleats,2016-03,2401
+Cleats,2016-04,2225
+Cleats,2016-05,2432
+Cleats,2016-06,2181
+Cleats,2016-07,2228
+Cleats,2016-08,2311
+Cleats,2016-09,2224
+Cleats,2016-10,2278
+Cleats,2016-11,2260
+Cleats,2016-12,2361
+Cleats,2017-01,2270
+Cleats,2017-02,2136
+Cleats,2017-03,2215
+Cleats,2017-04,2224
+Cleats,2017-05,2218
+Cleats,2017-06,1934
+Cleats,2017-07,2305
+Cleats,2017-08,2313
+Cleats,2017-09,2108
+Fishing,2015-01,542
+Fishing,2015-02,442
+Fishing,2015-03,525
+Fishing,2015-04,523
+Fishing,2015-05,516
+Fishing,2015-06,538
+Fishing,2015-07,515
+Fishing,2015-08,509
+Fishing,2015-09,508
+Fishing,2015-10,524
+Fishing,2015-11,539
+Fishing,2015-12,560
+Fishing,2016-01,553
+Fishing,2016-02,518
+Fishing,2016-03,528
+Fishing,2016-04,527
+Fishing,2016-05,502
+Fishing,2016-06,546
+Fishing,2016-07,523
+Fishing,2016-08,534
+Fishing,2016-09,508
+Fishing,2016-10,509
+Fishing,2016-11,560
+Fishing,2016-12,525
+Fishing,2017-01,503
+Fishing,2017-02,481
+Fishing,2017-03,516
+Fishing,2017-04,517
+Fishing,2017-05,534
+Fishing,2017-06,524
+Fishing,2017-07,545
+Fishing,2017-08,548
+Fishing,2017-09,566
+Golf Apparel,2015-01,18
+Golf Apparel,2015-02,32
+Golf Apparel,2015-03,10
+Golf Apparel,2015-04,39
+Golf Apparel,2015-05,33
+Golf Apparel,2015-06,41
+Golf Apparel,2015-07,47
+Golf Apparel,2015-08,46
+Golf Apparel,2015-09,19
+Golf Apparel,2015-10,27
+Golf Apparel,2015-11,36
+Golf Apparel,2015-12,31
+Golf Apparel,2016-01,20
+Golf Apparel,2016-02,28
+Golf Apparel,2016-03,29
+Golf Apparel,2016-04,36
+Golf Apparel,2016-05,42
+Golf Apparel,2016-06,23
+Golf Apparel,2016-07,39
+Golf Apparel,2016-08,49
+Golf Apparel,2016-09,42
+Golf Apparel,2016-10,27
+Golf Apparel,2016-11,35
+Golf Apparel,2016-12,32
+Golf Apparel,2017-01,27
+Golf Apparel,2017-02,29
+Golf Apparel,2017-03,22
+Golf Apparel,2017-04,40
+Golf Apparel,2017-05,22
+Golf Apparel,2017-06,30
+Golf Apparel,2017-07,26
+Golf Apparel,2017-08,41
+Golf Apparel,2017-09,7
+Golf Gloves,2015-01,94
+Golf Gloves,2015-02,86
+Golf Gloves,2015-03,104
+Golf Gloves,2015-04,99
+Golf Gloves,2015-05,146
+Golf Gloves,2015-06,93
+Golf Gloves,2015-07,91
+Golf Gloves,2015-08,66
+Golf Gloves,2015-09,77
+Golf Gloves,2015-10,87
+Golf Gloves,2015-11,145
+Golf Gloves,2015-12,88
+Golf Gloves,2016-01,70
+Golf Gloves,2016-02,74
+Golf Gloves,2016-03,96
+Golf Gloves,2016-04,83
+Golf Gloves,2016-05,116
+Golf Gloves,2016-06,83
+Golf Gloves,2016-07,88
+Golf Gloves,2016-08,104
+Golf Gloves,2016-09,51
+Golf Gloves,2016-10,102
+Golf Gloves,2016-11,111
+Golf Gloves,2016-12,106
+Golf Gloves,2017-01,74
+Golf Gloves,2017-02,77
+Golf Gloves,2017-03,121
+Golf Gloves,2017-04,77
+Golf Gloves,2017-05,93
+Golf Gloves,2017-06,65
+Golf Gloves,2017-07,48
+Golf Gloves,2017-08,77
+Golf Gloves,2017-09,69
+Golf Shoes,2015-01,42
+Golf Shoes,2015-02,46
+Golf Shoes,2015-03,42
+Golf Shoes,2015-04,13
+Golf Shoes,2015-05,50
+Golf Shoes,2015-06,48
+Golf Shoes,2015-07,36
+Golf Shoes,2015-08,35
+Golf Shoes,2015-09,31
+Golf Shoes,2015-10,32
+Golf Shoes,2015-11,29
+Golf Shoes,2015-12,40
+Golf Shoes,2016-01,18
+Golf Shoes,2016-02,36
+Golf Shoes,2016-03,24
+Golf Shoes,2016-04,50
+Golf Shoes,2016-05,45
+Golf Shoes,2016-06,38
+Golf Shoes,2016-07,32
+Golf Shoes,2016-08,27
+Golf Shoes,2016-09,34
+Golf Shoes,2016-10,27
+Golf Shoes,2016-11,8
+Golf Shoes,2016-12,46
+Golf Shoes,2017-01,27
+Golf Shoes,2017-02,43
+Golf Shoes,2017-03,20
+Golf Shoes,2017-04,47
+Golf Shoes,2017-05,95
+Golf Shoes,2017-06,137
+Golf Shoes,2017-07,102
+Golf Shoes,2017-08,107
+Golf Shoes,2017-09,37
+Hunting & Shooting,2015-01,48
+Hunting & Shooting,2015-02,39
+Hunting & Shooting,2015-03,34
+Hunting & Shooting,2015-04,24
+Hunting & Shooting,2015-05,29
+Hunting & Shooting,2015-06,26
+Hunting & Shooting,2015-07,38
+Hunting & Shooting,2015-08,61
+Hunting & Shooting,2015-09,37
+Hunting & Shooting,2015-10,22
+Hunting & Shooting,2015-11,46
+Hunting & Shooting,2015-12,27
+Hunting & Shooting,2016-01,31
+Hunting & Shooting,2016-02,40
+Hunting & Shooting,2016-03,32
+Hunting & Shooting,2016-04,42
+Hunting & Shooting,2016-05,18
+Hunting & Shooting,2016-06,34
+Hunting & Shooting,2016-07,33
+Hunting & Shooting,2016-08,33
+Hunting & Shooting,2016-09,60
+Hunting & Shooting,2016-10,26
+Hunting & Shooting,2016-11,40
+Hunting & Shooting,2016-12,32
+Hunting & Shooting,2017-01,31
+Hunting & Shooting,2017-02,24
+Hunting & Shooting,2017-03,37
+Hunting & Shooting,2017-04,81
+Hunting & Shooting,2017-05,36
+Hunting & Shooting,2017-06,43
+Hunting & Shooting,2017-07,64
+Hunting & Shooting,2017-08,56
+Hunting & Shooting,2017-09,15
+Indoor/Outdoor Games,2015-01,1892
+Indoor/Outdoor Games,2015-02,1589
+Indoor/Outdoor Games,2015-03,1925
+Indoor/Outdoor Games,2015-04,1765
+Indoor/Outdoor Games,2015-05,1712
+Indoor/Outdoor Games,2015-06,1701
+Indoor/Outdoor Games,2015-07,1835
+Indoor/Outdoor Games,2015-08,1566
+Indoor/Outdoor Games,2015-09,1793
+Indoor/Outdoor Games,2015-10,1803
+Indoor/Outdoor Games,2015-11,1789
+Indoor/Outdoor Games,2015-12,1856
+Indoor/Outdoor Games,2016-01,1830
+Indoor/Outdoor Games,2016-02,1780
+Indoor/Outdoor Games,2016-03,1669
+Indoor/Outdoor Games,2016-04,1648
+Indoor/Outdoor Games,2016-05,1770
+Indoor/Outdoor Games,2016-06,1585
+Indoor/Outdoor Games,2016-07,1805
+Indoor/Outdoor Games,2016-08,1605
+Indoor/Outdoor Games,2016-09,1741
+Indoor/Outdoor Games,2016-10,1995
+Indoor/Outdoor Games,2016-11,1759
+Indoor/Outdoor Games,2016-12,1860
+Indoor/Outdoor Games,2017-01,1771
+Indoor/Outdoor Games,2017-02,1764
+Indoor/Outdoor Games,2017-03,1720
+Indoor/Outdoor Games,2017-04,1836
+Indoor/Outdoor Games,2017-05,1775
+Indoor/Outdoor Games,2017-06,1552
+Indoor/Outdoor Games,2017-07,1736
+Indoor/Outdoor Games,2017-08,1699
+Indoor/Outdoor Games,2017-09,1609
+Lacrosse,2015-01,31
+Lacrosse,2015-02,20
+Lacrosse,2015-03,30
+Lacrosse,2015-04,24
+Lacrosse,2015-05,48
+Lacrosse,2015-06,19
+Lacrosse,2015-07,36
+Lacrosse,2015-08,39
+Lacrosse,2015-09,19
+Lacrosse,2015-10,38
+Lacrosse,2015-11,15
+Lacrosse,2015-12,29
+Lacrosse,2016-01,18
+Lacrosse,2016-02,26
+Lacrosse,2016-03,35
+Lacrosse,2016-04,39
+Lacrosse,2016-05,21
+Lacrosse,2016-06,34
+Lacrosse,2016-07,25
+Lacrosse,2016-08,17
+Lacrosse,2016-09,25
+Lacrosse,2016-10,23
+Lacrosse,2016-11,38
+Lacrosse,2016-12,48
+Lacrosse,2017-01,44
+Lacrosse,2017-02,41
+Lacrosse,2017-03,39
+Lacrosse,2017-04,24
+Lacrosse,2017-05,47
+Lacrosse,2017-06,43
+Lacrosse,2017-07,37
+Lacrosse,2017-08,33
+Lacrosse,2017-09,16
+Men's Footwear,2015-01,620
+Men's Footwear,2015-02,642
+Men's Footwear,2015-03,618
+Men's Footwear,2015-04,653
+Men's Footwear,2015-05,644
+Men's Footwear,2015-06,666
+Men's Footwear,2015-07,664
+Men's Footwear,2015-08,688
+Men's Footwear,2015-09,678
+Men's Footwear,2015-10,677
+Men's Footwear,2015-11,661
+Men's Footwear,2015-12,721
+Men's Footwear,2016-01,683
+Men's Footwear,2016-02,635
+Men's Footwear,2016-03,675
+Men's Footwear,2016-04,683
+Men's Footwear,2016-05,677
+Men's Footwear,2016-06,672
+Men's Footwear,2016-07,687
+Men's Footwear,2016-08,725
+Men's Footwear,2016-09,684
+Men's Footwear,2016-10,725
+Men's Footwear,2016-11,656
+Men's Footwear,2016-12,686
+Men's Footwear,2017-01,663
+Men's Footwear,2017-02,579
+Men's Footwear,2017-03,726
+Men's Footwear,2017-04,664
+Men's Footwear,2017-05,740
+Men's Footwear,2017-06,675
+Men's Footwear,2017-07,707
+Men's Footwear,2017-08,678
+Men's Footwear,2017-09,662
+Shop By Sport,2015-01,1068
+Shop By Sport,2015-02,937
+Shop By Sport,2015-03,1123
+Shop By Sport,2015-04,946
+Shop By Sport,2015-05,1035
+Shop By Sport,2015-06,952
+Shop By Sport,2015-07,978
+Shop By Sport,2015-08,1021
+Shop By Sport,2015-09,1034
+Shop By Sport,2015-10,986
+Shop By Sport,2015-11,1047
+Shop By Sport,2015-12,1027
+Shop By Sport,2016-01,955
+Shop By Sport,2016-02,893
+Shop By Sport,2016-03,966
+Shop By Sport,2016-04,1043
+Shop By Sport,2016-05,970
+Shop By Sport,2016-06,942
+Shop By Sport,2016-07,929
+Shop By Sport,2016-08,1036
+Shop By Sport,2016-09,971
+Shop By Sport,2016-10,1010
+Shop By Sport,2016-11,955
+Shop By Sport,2016-12,971
+Shop By Sport,2017-01,1083
+Shop By Sport,2017-02,803
+Shop By Sport,2017-03,1035
+Shop By Sport,2017-04,1042
+Shop By Sport,2017-05,1033
+Shop By Sport,2017-06,922
+Shop By Sport,2017-07,1060
+Shop By Sport,2017-08,934
+Shop By Sport,2017-09,994
+Trade-In,2015-01,133
+Trade-In,2015-02,75
+Trade-In,2015-03,127
+Trade-In,2015-04,112
+Trade-In,2015-05,94
+Trade-In,2015-06,84
+Trade-In,2015-07,111
+Trade-In,2015-08,96
+Trade-In,2015-09,68
+Trade-In,2015-10,80
+Trade-In,2015-11,106
+Trade-In,2015-12,103
+Trade-In,2016-01,95
+Trade-In,2016-02,90
+Trade-In,2016-03,135
+Trade-In,2016-04,119
+Trade-In,2016-05,99
+Trade-In,2016-06,69
+Trade-In,2016-07,122
+Trade-In,2016-08,103
+Trade-In,2016-09,116
+Trade-In,2016-10,103
+Trade-In,2016-11,77
+Trade-In,2016-12,92
+Trade-In,2017-01,92
+Trade-In,2017-02,68
+Trade-In,2017-03,95
+Trade-In,2017-04,87
+Trade-In,2017-05,18
+Trade-In,2017-06,9
+Trade-In,2017-07,15
+Trade-In,2017-08,25
+Trade-In,2017-09,4
+Water Sports,2015-01,471
+Water Sports,2015-02,433
+Water Sports,2015-03,480
+Water Sports,2015-04,489
+Water Sports,2015-05,495
+Water Sports,2015-06,460
+Water Sports,2015-07,472
+Water Sports,2015-08,488
+Water Sports,2015-09,436
+Water Sports,2015-10,484
+Water Sports,2015-11,464
+Water Sports,2015-12,498
+Water Sports,2016-01,454
+Water Sports,2016-02,428
+Water Sports,2016-03,453
+Water Sports,2016-04,429
+Water Sports,2016-05,516
+Water Sports,2016-06,411
+Water Sports,2016-07,515
+Water Sports,2016-08,459
+Water Sports,2016-09,473
+Water Sports,2016-10,490
+Water Sports,2016-11,475
+Water Sports,2016-12,446
+Water Sports,2017-01,432
+Water Sports,2017-02,443
+Water Sports,2017-03,495
+Water Sports,2017-04,481
+Water Sports,2017-05,485
+Water Sports,2017-06,461
+Water Sports,2017-07,471
+Water Sports,2017-08,516
+Water Sports,2017-09,512
+Women's Apparel,2015-01,1857
+Women's Apparel,2015-02,1807
+Women's Apparel,2015-03,2004
+Women's Apparel,2015-04,1938
+Women's Apparel,2015-05,1926
+Women's Apparel,2015-06,1742
+Women's Apparel,2015-07,2163
+Women's Apparel,2015-08,1920
+Women's Apparel,2015-09,1875
+Women's Apparel,2015-10,1962
+Women's Apparel,2015-11,1773
+Women's Apparel,2015-12,1873
+Women's Apparel,2016-01,2069
+Women's Apparel,2016-02,1715
+Women's Apparel,2016-03,1847
+Women's Apparel,2016-04,1797
+Women's Apparel,2016-05,1923
+Women's Apparel,2016-06,1881
+Women's Apparel,2016-07,1969
+Women's Apparel,2016-08,2082
+Women's Apparel,2016-09,1859
+Women's Apparel,2016-10,2011
+Women's Apparel,2016-11,1847
+Women's Apparel,2016-12,1859
+Women's Apparel,2017-01,1974
+Women's Apparel,2017-02,1956
+Women's Apparel,2017-03,2036
+Women's Apparel,2017-04,1702
+Women's Apparel,2017-05,1860
+Women's Apparel,2017-06,1889
+Women's Apparel,2017-07,1867
+Women's Apparel,2017-08,1926
+Women's Apparel,2017-09,1969
