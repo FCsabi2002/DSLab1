@@ -54,6 +54,11 @@ def _plain(value):
     value = value.item() if hasattr(value, "item") else value
     return int(value) if isinstance(value, float) and value.is_integer() else value
 
+def _clean(value):
+    """Plain value, with the extra spaces of the raw DataCo text values removed ('West of USA ' → 'West of USA')."""
+    value = _plain(value)
+    return " ".join(value.split()) if isinstance(value, str) else value
+
 def _normalise(value):
     """Ignore case and extra spaces when matching text, e.g. 'West of USA' ↔ 'West of USA '."""
     return " ".join(str(value).split()).lower()
@@ -95,10 +100,12 @@ class ScoringService:
         for i, idx in enumerate(X.index):
             prob = float(p[idx])
             top = points.loc[idx].abs().sort_values(ascending=False).index[:top_k]
-            factors = [{"feature": FIELD_OF_FEATURE[f], "value": _plain(X.at[idx, f]),
+            factors = [{"feature": FIELD_OF_FEATURE[f], "value": _clean(X.at[idx, f]),
                         "points": round(float(points.at[idx, f]), 1)} for f in top]
             text = "; ".join(f"{d['feature']} = {d['value']} ({d['points']:+.1f} pp)" for d in factors)
             results.append({
+                # input values in their standard form, e.g. "west of usa" → "West of USA"
+                "input": {FIELD_OF_FEATURE[f]: _clean(X.at[idx, f]) for f in DELAY_FEATURES},
                 "delay_risk": round(prob, 3),
                 "delay_decision": str(zones[i]),
                 # intervening on this line pays off when a missed delay costs more than this many interventions

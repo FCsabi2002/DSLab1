@@ -87,8 +87,8 @@ def run(fn, *args, **kwargs):
 def score_orders(req: DelayRequest):
     orders = [o.model_dump(exclude={"record_id"}) for o in req.orders]
     scores = run(service.score_delay, orders, r_low=req.r_low, r_high=req.r_high)
-    return [{"record_id": o.record_id, **o.model_dump(exclude={"record_id"}), **sc}
-            for o, sc in zip(req.orders, scores)]
+    # echo the inputs in their standard form (service result "input"), followed by the scores
+    return [{"record_id": o.record_id, **sc.pop("input"), **sc} for o, sc in zip(req.orders, scores)]
 
 
 def flatten_delay(row: dict) -> dict:
