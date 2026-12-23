@@ -1,7 +1,6 @@
 """SHAP-based explanations for the late delivery and demand models (Phase 3)."""
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 
 
 def transformed_feature_names(pipeline):
@@ -28,6 +27,7 @@ def gbm_shap_values(pipeline, X):
     Xt = pipeline.named_steps["prep"].transform(X)
     model = pipeline.named_steps["model"]
     if hasattr(model, "get_booster"):                      # XGBoost
+        import xgboost as xgb                              # only needed for XGBoost models
         contrib = model.get_booster().predict(xgb.DMatrix(Xt), pred_contribs=True)
     else:                                                  # LightGBM
         contrib = model.predict(Xt, pred_contrib=True)
