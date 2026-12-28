@@ -143,33 +143,41 @@ def route_rate(train, test, prior=50):
 
 
 
-def olist_preprocessor(linear=False):
+def olist_preprocessor(linear=False, numeric=None, categorical=None):
     """One-hot for categories (rare levels grouped); numeric as is (trees) or rank-normalised (LR).
 
     For logistic regression the numeric features are imputed with the median and mapped to a normal
     distribution by rank (QuantileTransformer): this removes skew and outliers such as handling_days = 1052.
-    LightGBM handles missing values and outliers itself.
+    LightGBM handles missing values and outliers itself. By default all Olist features are used.
     """
     from sklearn.compose import ColumnTransformer
     from sklearn.impute import SimpleImputer
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import OneHotEncoder, QuantileTransformer
 
-    numeric = (make_pipeline(SimpleImputer(strategy="median"),
-                             QuantileTransformer(output_distribution="normal", random_state=0))
-               if linear else "passthrough")
+    numeric = OLIST_NUMERIC if numeric is None else numeric
+    categorical = OLIST_CATEGORICAL if categorical is None else categorical
+    num_step = (make_pipeline(SimpleImputer(strategy="median"),
+                              QuantileTransformer(output_distribution="normal", random_state=0))
+                if linear else "passthrough")
     return ColumnTransformer([
-        ("num", numeric, OLIST_NUMERIC),
+        ("num", num_step, numeric),
         ("cat", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=50, sparse_output=False),
-         OLIST_CATEGORICAL),
+         categorical),
     ])
 
 
-def olist_model(kind, **params):
-    """'logreg' or 'lightgbm' as one sklearn Pipeline (preprocessing + model)."""
+def olist_model(kind, features=None, **params):
+    """'logreg' or 'lightgbm' as one sklearn Pipeline (preprocessing + model).
+
+    features: optional subset of OLIST_FEATURES (e.g. for a sensitivity check without one feature).
+    """
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import Pipeline
 
+    features = OLIST_FEATURES if features is None else features
+    numeric = [f for f in OLIST_NUMERIC if f in features]
+    categorical = [f for f in OLIST_CATEGORICAL if f in features]
     if kind == "logreg":
         model = LogisticRegression(max_iter=2000, **params)
     elif kind == "lightgbm":
@@ -177,4 +185,5 @@ def olist_model(kind, **params):
         model = LGBMClassifier(random_state=42, verbose=-1, **params)
     else:
         raise ValueError(f"unknown model kind: {kind}")
-    return Pipeline([("prep", olist_preprocessor(linear=kind == "logreg")), ("model", model)])
+    prep = olist_preprocessor(linear=kind == "logreg", numeric=numeric, categorical=categorical)
+    return Pipeline([("prep", prep), ("model", model)])
