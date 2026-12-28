@@ -73,3 +73,38 @@ def stock_level(forecast, errors, s, power=0.5):
     """
     forecast = np.asarray(forecast, dtype=float)
     return np.maximum(forecast + np.quantile(errors, s / (1 + s)) * forecast ** power, 0)
+
+
+
+# ---------------------------------------------------------------------------
+# Cost evaluation of delay policies (Olist, step O.4)
+# ---------------------------------------------------------------------------
+
+def intervention_cost(y, intervene, r):
+    """Mean cost per order in units of one intervention.
+
+    Same model as the p > 1/r rule: an intervention costs 1 and prevents the delay,
+    a late order without intervention costs r.
+    """
+    y = np.asarray(y, dtype=float)
+    intervene = np.asarray(intervene, dtype=bool)
+    return float(np.mean(np.where(intervene, 1.0, r * y)))
+
+
+def top_share(p, share):
+    """Flag the given share of orders with the highest risk."""
+    p = np.asarray(p, dtype=float)
+    k = int(round(share * len(p)))
+    flag = np.zeros(len(p), dtype=bool)
+    flag[np.argsort(-p, kind="stable")[:k]] = True
+    return flag
+
+
+def best_share(y, p, r):
+    """Share of highest-risk orders whose intervention gives the lowest cost (known only in hindsight)."""
+    y = np.asarray(y, dtype=float)
+    y_sorted = y[np.argsort(-np.asarray(p, dtype=float), kind="stable")]
+    n = len(y)
+    late_left = y.sum() - np.concatenate([[0.0], np.cumsum(y_sorted)])   # late orders NOT flagged, for k = 0..n
+    cost = (np.arange(n + 1) + r * late_left) / n
+    return int(cost.argmin()) / n
