@@ -187,3 +187,61 @@ def olist_model(kind, features=None, **params):
         raise ValueError(f"unknown model kind: {kind}")
     prep = olist_preprocessor(linear=kind == "logreg", numeric=numeric, categorical=categorical)
     return Pipeline([("prep", prep), ("model", model)])
+
+
+
+# --- O.5: monthly demand per category ----------------------------------------
+
+OLIST_DEMAND_LAGS = [1, 2, 3]          # no lag_12: only 20 months of data
+OLIST_DEMAND_LAG_FEATURES = [f"lag_{lag}" for lag in OLIST_DEMAND_LAGS] + ["roll_mean_3"]
+OLIST_DEMAND_FEATURES = OLIST_DEMAND_LAG_FEATURES + ["Category Name"]   # no calendar month (step O.4b)
+
+
+def olist_demand_panel(t, start=PERIOD_START, end=PERIOD_END, min_units=20):
+    """Items ordered per category and purchase month, in the DataCo panel format.
+
+    Demand = every ordered item, whatever happened to the order later (cancelled or unavailable orders
+    were still demand). Only categories with at least min_units items in EVERY month are kept,
+    like complete_only on DataCo, so that lag features are always available and stable.
+    """
+    o = t["orders"][["order_id", "order_purchase_timestamp"]].copy()
+    o["period"] = pd.to_datetime(o["order_purchase_timestamp"]).dt.to_period("M")
+    items = (t["order_items"][["order_id", "product_id"]]
+             .merge(o[["order_id", "period"]], on="order_id")
+             .merge(t["products"][["product_id", "product_category_name"]], on="product_id", how="left"))
+    if "product_category_name_translation" in t:
+        items = items.merge(t["product_category_name_translation"], on="product_category_name", how="left")
+        items["Category Name"] = items["product_category_name_english"].fillna(items["product_category_name"])
+    else:
+        items["Category Name"] = items["product_category_name"]
+    items["Category Name"] = items["Category Name"].fillna("unknown")
+    items = items[(items["period"] >= start) & (items["period"] <= end)]
+
+    wide = items.groupby(["Category Name", "period"]).size().unstack(fill_value=0)
+    keep = wide.index[(wide >= min_units).all(axis=1)]
+    panel = wide.loc[keep].stack().rename("demand").reset_index()
+    return panel.sort_values(["Category Name", "period"]).reset_index(drop=True)
+
+
+
+def olist_demand_model(kind):
+    """'poisson' (log link, log lags) or 'rf' (Random Forest, 500 trees), as on DataCo."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.linear_model import PoissonRegressor
+    from sklearn.pipeline import Pipeline, make_pipeline
+    from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+    onehot = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+    if kind == "poisson":
+        prep = ColumnTransformer([
+            ("lags", make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), OLIST_DEMAND_LAG_FEATURES),
+            ("cat", onehot, ["Category Name"]),
+        ])
+        model = PoissonRegressor(alpha=1e-4, max_iter=1000)
+    elif kind == "rf":
+        prep = ColumnTransformer([("cat", onehot, ["Category Name"]), ("num", "passthrough", OLIST_DEMAND_LAG_FEATURES)])
+        model = RandomForestRegressor(n_estimators=500, random_state=42, n_jobs=-1)
+    else:
+        raise ValueError(f"unknown model kind: {kind}")
+    return Pipeline([("prep", prep), ("model", model)])
