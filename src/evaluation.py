@@ -101,3 +101,40 @@ def cluster_bootstrap(y_true, pred_a, clusters, metric, pred_b=None,
     point = stat(np.arange(len(y_true)))
     lower, upper = np.percentile(boot, [2.5, 97.5])
     return point, lower, upper
+
+
+
+def stratified_cluster_bootstrap(df, metric, col_a, col_b=None, target="late", stratum="period",
+                                 cluster="shipment", n_boot=500, seed=42):
+    """95% CI of the mean per-stratum metric (or of a difference), resampling clusters within each stratum.
+
+    Used when the metric is computed per period and averaged (e.g. mean monthly AUC), and rows inside a
+    cluster (e.g. lines of one shipment) are not independent. Draws where the metric is undefined
+    (e.g. a period with one class only) are skipped. Returns (point_estimate, lower, upper).
+    """
+    rng = np.random.default_rng(seed)
+    groups = []
+    for _, g in df.groupby(stratum):
+        codes, uniques = pd.factorize(g[cluster])
+        rows = [np.flatnonzero(codes == k) for k in range(len(uniques))]
+        a = g[col_a].to_numpy(float)
+        b = None if col_b is None else g[col_b].to_numpy(float)
+        groups.append((g[target].to_numpy(float), a, b, rows))
+
+    def stat(idx_list):
+        vals = []
+        for (y, a, b, _), idx in zip(groups, idx_list):
+            try:
+                v = metric(y[idx], a[idx]) - (0 if b is None else metric(y[idx], b[idx]))
+            except ValueError:
+                v = np.nan
+            vals.append(v)
+        return np.nanmean(vals)
+
+    point = stat([slice(None)] * len(groups))
+    boot = []
+    for _ in range(n_boot):
+        idx_list = [np.concatenate([rows[k] for k in rng.integers(0, len(rows), len(rows))]) for *_, rows in groups]
+        boot.append(stat(idx_list))
+    lower, upper = np.nanpercentile(boot, [2.5, 97.5])
+    return point, lower, upper
