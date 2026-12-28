@@ -211,6 +211,32 @@ They summarise how other studies used the DataCo Smart Supply Chain dataset, and
 - It is a popular metric in operational demand forecasting (delivery platforms).
 - Limitation: WAPE assumes a stable mean over time. The paper uses MASE as a robustness check.
 
+### Distance feature (Olist)
+
+The seller–customer distance is the great-circle (haversine) distance between the zip-prefix
+coordinates of the customer and the main seller, using a mean Earth radius of 6371 km.
+The same feature is used in Olist delivery-delay classification with LightGBM and XGBoost
+(Hartman et al., 2026). Limitation: it is a straight-line distance between zip-prefix centroids,
+not the road distance.
+
+- Hartman, N., Sarkar, S., & Alhamadani, A. (2026). Learning to predict delivery delays: An analytical
+  study of machine learning and oversampling strategies. In *Proceedings of the 2026 9th International
+  Conference on Information and Computer Technologies (ICICT 2026)* (pp. 127–135). ACM.
+  https://doi.org/10.1145/3803291.3803322
+
+### Simple benchmarks vs. machine learning on short series
+
+On 1,045 monthly M3 series, popular machine learning methods were less accurate than traditional
+statistical methods for all horizons (Makridakis et al., 2018). Cerqueira et al. (2022) show that this
+holds mainly for small samples: with little data the sample may not represent the underlying process and
+learned models fit spurious patterns, while their relative accuracy improves as the sample grows.
+This matches our results: Random Forest was the best demand model on DataCo (33 months with a yearly lag),
+but the naive forecast won on Olist (20 months, 154–224 training rows, growth followed by a slowdown).
+
+- Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2018). Statistical and machine learning forecasting
+  methods: Concerns and ways forward. *PLOS ONE*, 13(3), e0194889. https://doi.org/10.1371/journal.pone.0194889
+- Cerqueira, V., Torgo, L., & Soares, C. (2022). [Title from the DOI page]. *[Journal]*, [volume], [pages].
+  https://doi.org/10.1007/s10844-022-00713-9
 ---
 
 ## 3. Decision thresholds (Phase 2)
@@ -344,5 +370,8 @@ The first system version only plotted the models' built-in impurity-based `featu
 | Lundberg & Lee (2017), SHAP | NIPS 30, 4765–4774 | Peer-reviewed | [NeurIPS proceedings](https://papers.nips.cc/paper/7062-a) | [arXiv:1705.07874](https://arxiv.org/abs/1705.07874) |
 | Lundberg et al. (2020), TreeExplainer | *Nature Machine Intelligence*, 2(1), 56–67 | Peer-reviewed | [doi:10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9) | [PMC7326367](https://pmc.ncbi.nlm.nih.gov/articles/PMC7326367) |
 | scikit-learn docs, permutation vs MDI importance | Software documentation | Documentation | [scikit-learn.org](https://scikit-learn.org/stable/auto_examples/inspection/plot_permutation_importance.html) | same |
+| Hartman et al. (2026) | Olist delay classification, haversine distance feature | used, distance feature |
+| Makridakis et al. (2018) | ML vs statistical forecasting on M3 | used, O.5 interpretation |
+| Cerqueira et al. (2022) | sample size decides ML vs statistical | used, O.5 interpretation |
 
 Preprints are used only for very recent work (model documentation and 2025–26 DataCo studies). No core methodological claim rests on a preprint alone.
