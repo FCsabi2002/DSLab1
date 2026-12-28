@@ -113,3 +113,68 @@ def build_orders(t, start=PERIOD_START, end=PERIOD_END):
 
     cols = ["order_id", "order_purchase_timestamp", "period", OLIST_TARGET] + OLIST_FEATURES
     return o[cols].sort_values("order_purchase_timestamp", kind="stable").reset_index(drop=True)
+
+
+
+# --- O.3: rolling-origin evaluation of delay models -------------------------
+
+def rolling_origin_orders(df, first_test, last_test, gap=1, period_col="period"):
+    """Yield (test_month, train_index, test_index), expanding window with a label gap.
+
+    The label of an order is known only after delivery, so when forecasting month m the most
+    recent months are not fully labelled yet. With gap=1 the model is trained on months <= m-2.
+    """
+    for month in pd.period_range(first_test, last_test, freq="M"):
+        train_idx = df.index[df[period_col] < month - gap]
+        test_idx = df.index[df[period_col] == month]
+        yield month, train_idx, test_idx
+
+
+def route_rate(train, test, prior=50):
+    """Baseline: smoothed historical late rate of the route (seller state -> customer state).
+
+    Routes with few orders are pulled toward the overall rate (prior = pseudo-count of orders).
+    """
+    overall = train[OLIST_TARGET].mean()
+    keys = ["seller_state", "customer_state"]
+    stats = train.groupby(keys)[OLIST_TARGET].agg(["sum", "count"])
+    rate = (stats["sum"] + prior * overall) / (stats["count"] + prior)
+    return test.join(rate.rename("rate"), on=keys)["rate"].fillna(overall).to_numpy()
+
+
+
+def olist_preprocessor(linear=False):
+    """One-hot for categories (rare levels grouped); numeric as is (trees) or rank-normalised (LR).
+
+    For logistic regression the numeric features are imputed with the median and mapped to a normal
+    distribution by rank (QuantileTransformer): this removes skew and outliers such as handling_days = 1052.
+    LightGBM handles missing values and outliers itself.
+    """
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import OneHotEncoder, QuantileTransformer
+
+    numeric = (make_pipeline(SimpleImputer(strategy="median"),
+                             QuantileTransformer(output_distribution="normal", random_state=0))
+               if linear else "passthrough")
+    return ColumnTransformer([
+        ("num", numeric, OLIST_NUMERIC),
+        ("cat", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=50, sparse_output=False),
+         OLIST_CATEGORICAL),
+    ])
+
+
+def olist_model(kind, **params):
+    """'logreg' or 'lightgbm' as one sklearn Pipeline (preprocessing + model)."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+
+    if kind == "logreg":
+        model = LogisticRegression(max_iter=2000, **params)
+    elif kind == "lightgbm":
+        from lightgbm import LGBMClassifier
+        model = LGBMClassifier(random_state=42, verbose=-1, **params)
+    else:
+        raise ValueError(f"unknown model kind: {kind}")
+    return Pipeline([("prep", olist_preprocessor(linear=kind == "logreg")), ("model", model)])
