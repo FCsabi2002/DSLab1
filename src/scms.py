@@ -69,3 +69,50 @@ def build_lines(raw, start=PERIOD_START, end=PERIOD_END):
         "first_line": r["First Line Designation"],
     })
     return df.sort_values(["scheduled", "line_id"], kind="stable").reset_index(drop=True)
+
+
+
+# --- S.3: rolling-origin evaluation by quarter --------------------------------
+
+def rolling_origin_quarters(df, first_test, last_test, gap=1):
+    """Yield (test_quarter, train_index, test_index): expanding window, trained on quarters <= q-1-gap."""
+    for q in pd.period_range(first_test, last_test, freq="Q"):
+        yield q, df.index[df["period"] < q - gap], df.index[df["period"] == q]
+
+
+def group_rate(train, test, keys=("country", "shipment_mode"), prior=20):
+    """Baseline: smoothed historical late rate of the group (default: country x shipment mode)."""
+    keys = list(keys)
+    overall = train[SCMS_TARGET].mean()
+    stats = train.groupby(keys)[SCMS_TARGET].agg(["sum", "count"])
+    rate = (stats["sum"] + prior * overall) / (stats["count"] + prior)
+    return test.join(rate.rename("rate"), on=keys)["rate"].fillna(overall).to_numpy()
+
+
+def scms_model(kind, features=None, **params):
+    """'logreg' or 'lightgbm' Pipeline; same preprocessing idea as the Olist models (step O.3)."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline, make_pipeline
+    from sklearn.preprocessing import OneHotEncoder, QuantileTransformer
+
+    features = SCMS_FEATURES if features is None else features
+    numeric = [f for f in SCMS_NUMERIC if f in features]
+    categorical = [f for f in SCMS_CATEGORICAL if f in features]
+    if kind == "logreg":
+        num_step = make_pipeline(SimpleImputer(strategy="median"),
+                                 QuantileTransformer(output_distribution="normal", n_quantiles=200, random_state=0))
+        model = LogisticRegression(max_iter=2000, **params)
+    elif kind == "lightgbm":
+        from lightgbm import LGBMClassifier
+        num_step = "passthrough"
+        model = LGBMClassifier(random_state=42, verbose=-1, **params)
+    else:
+        raise ValueError(f"unknown model kind: {kind}")
+    prep = ColumnTransformer([
+        ("num", num_step, numeric),
+        ("cat", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=20, sparse_output=False),
+         categorical),
+    ])
+    return Pipeline([("prep", prep), ("model", model)])
