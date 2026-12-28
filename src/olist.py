@@ -1,0 +1,115 @@
+"""Olist data preparation for external validation (step O.2).
+
+Builds one row per delivered order with a late-delivery label and features known when the order is placed.
+
+Leakage audit (columns NOT used as features, because they are only known after the order is placed):
+- order_approved_at, order_delivered_carrier_date, order_delivered_customer_date (the last one defines the label)
+- order_status (used only to select delivered orders)
+- all review columns (written after delivery)
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OLIST_DIR = PROJECT_ROOT / "data" / "olist"
+
+PERIOD_START, PERIOD_END = "2017-01", "2018-08"     # step O.1: 2016 has almost no orders, later orders are not delivered
+
+OLIST_NUMERIC = [
+    "promised_days", "handling_days", "purchase_hour", "purchase_weekday", "purchase_month",
+    "n_items", "n_sellers", "price_total", "freight_total", "freight_ratio",
+    "weight_kg", "volume_l", "distance_km", "payment_installments",
+]
+OLIST_CATEGORICAL = ["customer_state", "seller_state", "same_state", "main_category", "payment_type"]
+OLIST_FEATURES = OLIST_NUMERIC + OLIST_CATEGORICAL
+OLIST_TARGET = "late"
+
+
+def load_tables(folder=OLIST_DIR):
+    """All Olist CSV files as a dict with short names, e.g. 'orders', 'order_items'."""
+    folder = Path(folder)
+    return {f.stem.replace("olist_", "").replace("_dataset", ""): pd.read_csv(f)
+            for f in sorted(folder.glob("*.csv"))}
+
+
+def _haversine_km(lat1, lng1, lat2, lng2):
+    """Great-circle distance in km."""
+    lat1, lng1, lat2, lng2 = map(np.radians, (lat1, lng1, lat2, lng2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lng2 - lng1) / 2) ** 2
+    return 6371 * 2 * np.arcsin(np.sqrt(a))
+
+
+def build_orders(t, start=PERIOD_START, end=PERIOD_END):
+    """One row per delivered order (purchase month in [start, end]) with label and order-time features."""
+    o = t["orders"].copy()
+    for c in ["order_purchase_timestamp", "order_delivered_customer_date", "order_estimated_delivery_date"]:
+        o[c] = pd.to_datetime(o[c])
+
+    # label: delivered orders only (cancelled/unavailable orders are neither late nor on time, step O.1)
+    o = o[(o["order_status"] == "delivered") & o["order_delivered_customer_date"].notna()]
+    o["period"] = o["order_purchase_timestamp"].dt.to_period("M")
+    o = o[(o["period"] >= start) & (o["period"] <= end)].copy()
+    purchase_day = o["order_purchase_timestamp"].dt.normalize()
+    o[OLIST_TARGET] = (o["order_delivered_customer_date"].dt.normalize()
+                       > o["order_estimated_delivery_date"].dt.normalize()).astype(int)
+
+    # promised time and purchase time (shown / known at purchase)
+    o["promised_days"] = (o["order_estimated_delivery_date"].dt.normalize() - purchase_day).dt.days
+    o["purchase_hour"] = o["order_purchase_timestamp"].dt.hour
+    o["purchase_weekday"] = o["order_purchase_timestamp"].dt.weekday
+    o["purchase_month"] = o["order_purchase_timestamp"].dt.month
+    
+    # items: value, freight, size, sellers, main category (category of the most expensive item)
+    items = t["order_items"].merge(t["products"], on="product_id", how="left")
+    if "product_category_name_translation" in t:
+        items = items.merge(t["product_category_name_translation"], on="product_category_name", how="left")
+        items["category"] = items["product_category_name_english"].fillna(items["product_category_name"])
+    else:
+        items["category"] = items["product_category_name"]
+    items["category"] = items["category"].fillna("unknown")
+    items["shipping_limit_date"] = pd.to_datetime(items["shipping_limit_date"])
+    items["volume_l"] = items["product_length_cm"] * items["product_height_cm"] * items["product_width_cm"] / 1000
+    agg = items.groupby("order_id").agg(
+        n_items=("order_item_id", "size"),
+        n_sellers=("seller_id", "nunique"),
+        price_total=("price", "sum"),
+        freight_total=("freight_value", "sum"),
+        weight_kg=("product_weight_g", lambda w: w.sum(min_count=1) / 1000),
+        volume_l=("volume_l", lambda v: v.sum(min_count=1)),
+        shipping_limit=("shipping_limit_date", "max"),
+    )
+    main = (items.sort_values("price", ascending=False).drop_duplicates("order_id")
+            .set_index("order_id")[["seller_id", "category"]].rename(columns={"category": "main_category"}))
+    o = o.join(agg, on="order_id").join(main, on="order_id")
+    o["freight_ratio"] = o["freight_total"] / o["price_total"]
+    # time the seller has to hand the order over to the carrier (set at purchase)
+    o["handling_days"] = (o["shipping_limit"] - o["order_purchase_timestamp"]).dt.total_seconds() / 86400
+
+    
+    # locations: customer and main seller, distance between their zip prefixes
+    o = o.merge(t["customers"][["customer_id", "customer_zip_code_prefix", "customer_state"]],
+                on="customer_id", how="left")
+    o = o.merge(t["sellers"][["seller_id", "seller_zip_code_prefix", "seller_state"]], on="seller_id", how="left")
+    o["same_state"] = np.where(o["customer_state"] == o["seller_state"], "yes", "no")
+    if "geolocation" in t:
+        g = t["geolocation"]
+        g = g[g["geolocation_lat"].between(-34, 6) & g["geolocation_lng"].between(-74, -32)]  # Brazil only (bad points exist)
+        geo = g.groupby("geolocation_zip_code_prefix")[["geolocation_lat", "geolocation_lng"]].mean()
+        c = geo.reindex(o["customer_zip_code_prefix"]).to_numpy()
+        s = geo.reindex(o["seller_zip_code_prefix"]).to_numpy()
+        o["distance_km"] = _haversine_km(c[:, 0], c[:, 1], s[:, 0], s[:, 1])
+    else:
+        o["distance_km"] = np.nan
+
+    # payment: type with the largest value, maximum number of installments
+    pay = t["order_payments"]
+    main_pay = (pay.sort_values("payment_value", ascending=False).drop_duplicates("order_id")
+                .set_index("order_id")["payment_type"])
+    o = o.join(main_pay, on="order_id").join(
+        pay.groupby("order_id")["payment_installments"].max(), on="order_id")
+    o["payment_type"] = o["payment_type"].fillna("unknown")
+
+    cols = ["order_id", "order_purchase_timestamp", "period", OLIST_TARGET] + OLIST_FEATURES
+    return o[cols].sort_values("order_purchase_timestamp", kind="stable").reset_index(drop=True)
