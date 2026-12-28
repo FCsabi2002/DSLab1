@@ -87,3 +87,57 @@ def add_lags(panel, lags, window):
         panel[f"lag_{lag}"] = by.shift(lag)
     panel[f"roll_mean_{window}"] = by.transform(lambda s: s.shift(1).rolling(window).mean())
     return panel.dropna().reset_index(drop=True)
+
+
+
+# --- R.3: models and rolling-origin forecasts ---------------------------------
+
+MONTHLY = {"freq": "M", "lags": [1, 2, 3, 12], "window": 3, "season": 12}
+WEEKLY = {"freq": "W", "lags": [1, 2, 3, 4, 52], "window": 4, "season": 52}
+
+
+def lag_features(setup):
+    """Names of the lag columns created by add_lags for a MONTHLY or WEEKLY setup."""
+    return [f"lag_{lag}" for lag in setup["lags"]] + [f"roll_mean_{setup['window']}"]
+
+
+def retail_demand_model(kind, lag_cols):
+    """'poisson' (log link, log lags) or 'rf' (Random Forest, 500 trees), with the product as a category."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.linear_model import PoissonRegressor
+    from sklearn.pipeline import Pipeline, make_pipeline
+    from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+    onehot = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+    if kind == "poisson":
+        prep = ColumnTransformer([
+            ("lags", make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), lag_cols),
+            ("product", onehot, ["StockCode"]),
+        ])
+        model = PoissonRegressor(alpha=1e-4, max_iter=1000)
+    elif kind == "rf":
+        prep = ColumnTransformer([("product", onehot, ["StockCode"]), ("num", "passthrough", lag_cols)])
+        model = RandomForestRegressor(n_estimators=500, random_state=42, n_jobs=-1)
+    else:
+        raise ValueError(f"unknown model kind: {kind}")
+    return Pipeline([("prep", prep), ("model", model)])
+
+
+
+def rolling_forecasts(data, setup, test_periods):
+    """One-period-ahead forecasts for each test period, expanding window, five methods."""
+    lag_cols = lag_features(setup)
+    features = lag_cols + ["StockCode"]
+    out = []
+    for period in test_periods:
+        train, test = data[data["period"] < period], data[data["period"] == period]
+        pred = test[["StockCode", "period", "demand"]].copy()
+        pred["Naive"] = test["lag_1"]                                   # last period
+        pred["Seasonal naive"] = test[f"lag_{setup['season']}"]         # same period last year
+        pred["Moving average"] = test[f"roll_mean_{setup['window']}"]
+        for kind, name in [("poisson", "Poisson"), ("rf", "Random Forest")]:
+            model = retail_demand_model(kind, lag_cols).fit(train[features], train["demand"])
+            pred[name] = model.predict(test[features])
+        out.append(pred)
+    return pd.concat(out, ignore_index=True)
